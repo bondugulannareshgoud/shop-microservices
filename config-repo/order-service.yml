@@ -1,0 +1,104 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: order-service
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/orderdb
+    username: root
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: false
+
+---
+spring:
+  cloud:
+    openfeign:
+      httpclient:
+        hc5:
+          enabled: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+
+resilience4j:
+  retry:
+    instances:
+      productService:
+        max-attempts: 3
+        wait-duration: 1s
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+
+        # Retry only transient technical failures
+        retry-exceptions:
+          - feign.RetryableException
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+
+
+  circuitbreaker:
+    instances:
+      productService:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 5
+        minimum-number-of-calls: 3
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        automatic-transition-from-open-to-half-open-enabled: true
+
+        # Only technical failures are recorded
+        record-exceptions:
+          - feign.RetryableException
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+
+
+#slidingWindowSize: 10	Last 10 calls ni consider chesthundi
+#minimumNumberOfCalls: 5	At least 5 calls tarvatha failure rate calculate chesthundi
+#failureRateThreshold: 50	50% failures reach ayithe circuit OPEN
+#waitDurationInOpenState: 10s	10 seconds OPEN lo untundi
+#permittedNumberOfCallsInHalfOpenState: 3	HALF_OPEN lo 3 test calls allow chesthundi
+#
+#Example: 10 calls lo 5 fail ayithe failure rate 50%. Circuit OPEN avuthundi.
+
+
+
+#maxAttempts: 3	Maximum 3 attempts, including the first
+#waitDuration: 1s	Wait 1 second between attempts
+#retryExceptions	Retry only transient Feign network failures
+
+
+# slidingWindowSize: 5
+# Last 5 calls ni consider chesthundi
+
+# minimumNumberOfCalls: 3
+# At least 3 calls tarvatha failure rate calculate chesthundi
+
+# failureRateThreshold: 50
+# 50% failures reach ayithe circuit OPEN
+
+# waitDurationInOpenState: 10s
+# 10 seconds OPEN lo untundi
+
+# permittedNumberOfCallsInHalfOpenState: 2
+# HALF_OPEN lo 2 test calls allow chesthundi

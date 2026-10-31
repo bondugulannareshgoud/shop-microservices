@@ -1,0 +1,38 @@
+services:
+  mysql-user:
+    image: mysql:8.4
+    container_name: shop-mysql-user
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: userdb
+    ports:
+      - "3307:3306"
+    volumes:
+      - user_mysql_data:/var/lib/mysql
+
+  mysql-product:
+    image: mysql:8.4
+    container_name: shop-mysql-product
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: productdb
+    ports:
+      - "3308:3306"
+    volumes:
+      - product_mysql_data:/var/lib/mysql
+
+  mysql-order:
+    image: mysql:8.4
+    container_name: shop-mysql-order
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: orderdb
+    ports:
+      - "3309:3306"
+    volumes:
+      - order_mysql_data:/var/lib/mysql
+
+volumes:
+  user_mysql_data:
+  product_mysql_data:
+  order_mysql_data:
